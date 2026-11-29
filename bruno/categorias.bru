@@ -1,0 +1,15 @@
+meta {
+  name: categorias
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/categorias?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

@@ -1,0 +1,21 @@
+meta {
+  name: crear-categoria
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/categorias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "nombre": "{{categoriaNombre}}"
+}
+}

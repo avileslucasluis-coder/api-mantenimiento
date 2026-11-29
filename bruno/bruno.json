@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Gesti\u00f3n integrada",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

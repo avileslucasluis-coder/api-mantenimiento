@@ -52,6 +52,7 @@ model Producto {
   stockMinimo Int @default(5)
   unidad String @default("unidad")
   categoriaId String
+  @@index([categoriaId])
   categoria Categoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
   movimientos Movimiento[]
 }
@@ -68,6 +69,7 @@ model Equipo {
 model Mantenimiento {
   id String @id @default(uuid())
   equipoId String
+  @@index([equipoId, estado])
   equipo Equipo @relation(fields: [equipoId], references: [id], onDelete: Restrict)
   tipo TipoMantenimiento
   estado EstadoMantenimiento @default(ABIERTO)
@@ -85,6 +87,10 @@ model Movimiento {
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
   mantenimientoId String?
   mantenimiento Mantenimiento? @relation(fields: [mantenimientoId], references: [id], onDelete: Restrict)
+  @@index([productoId, fecha])
+  @@index([tipo, fecha])
+  @@index([usuarioId])
+  @@index([mantenimientoId])
   tipo TipoMovimiento
   cantidad Int
   motivo String @default("")

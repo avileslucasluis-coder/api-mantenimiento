@@ -73,4 +73,17 @@ describe('API real con configuración de producción', () => {
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-powered-by')).toBeNull();
   });
+  it('rechaza escrituras desde un origen ajeno', async () => {
+    const response = await fetch(`${base}/auth/login`, {
+      method: 'POST', headers: { Origin: 'https://ajeno.example', 'Content-Type': 'application/json' }, body: '{}',
+    });
+    expect(response.status).toBe(403);
+  });
+  it('rechaza cuerpos enviados como formularios simples', async () => {
+    const response = await fetch(`${base}/auth/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'email=a&password=b',
+    });
+    expect(response.status).toBe(415);
+  });
+
 });

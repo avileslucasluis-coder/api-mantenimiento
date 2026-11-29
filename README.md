@@ -43,7 +43,7 @@ Las contraseñas se almacenan con scrypt y sal aleatoria; los tokens JWT expiran
 
 La autenticación usa bearer explícito, no cookies de sesión. Los errores Prisma de duplicados o relaciones se traducen a 409; registros inexistentes a 404. El administrador inicial se crea por email al arrancar y no se reemplaza si ya existe.
 
-Para Supabase configura DATABASE_URL y, si corresponde, DIRECT_URL para migraciones. La aplicación usa el adaptador PostgreSQL. El despliegue, RLS, políticas del proveedor y firma/publicación de entregables no se han configurado todavía.
+Para Supabase configura DATABASE_URL y, si corresponde, DIRECT_URL para migraciones. La aplicación usa el adaptador PostgreSQL. La migración configura RLS; falta verificarla en Supabase y completar el despliegue público.
 
 ## Pruebas
 
@@ -71,8 +71,35 @@ El README de la app explica los roles y el recorrido completo de usuario.
 
 ## Verificación automática
 
-El flujo `.github/workflows/ci.yml` prepara PostgreSQL 17 aislado, genera Prisma, aplica migraciones, compila, revisa lint y ejecuta las pruebas unitarias, e2e e integración. Las credenciales se generan para esa ejecución. No utiliza la base de producción. El flujo aún no se ha ejecutado en GitHub.
+El flujo `.github/workflows/ci.yml` prepara PostgreSQL 17 aislado, genera Prisma, aplica migraciones, compila, revisa lint y ejecuta las pruebas unitarias, e2e e integración. Las credenciales se generan para esa ejecución. No utiliza la base de producción. Comprobar el resultado del flujo para el commit que se vaya a desplegar.
 
-La suite unitaria contiene 12 pruebas; diez comprueban hashing, sal aleatoria, contraseñas incorrectas, normalización del correo, registro duplicado y datos públicos de sesión.
+La suite unitaria contiene 20 pruebas; diez comprueban hashing, sal aleatoria, contraseñas incorrectas, normalización del correo, registro duplicado y datos públicos de sesión.
 
-El comando `npm run test:e2e` compila y arranca un proceso de API en un puerto libre, ejecuta ocho verificaciones HTTP y lo cierra al terminar. Requiere una base de desarrollo migrada y las variables de `.env`. Comprueba autenticación, validación, rechazo de asignación de rol, cabeceras y disponibilidad de PostgreSQL. `/health` devuelve `db: ok` tras consultar la base o HTTP 503 sin detalles internos si falla.
+El comando `npm run test:e2e` compila y arranca un proceso de API en un puerto libre, ejecuta diez verificaciones HTTP y lo cierra al terminar. Requiere una base de desarrollo migrada y las variables de `.env`. Comprueba autenticación, validación, rechazo de asignación de rol, cabeceras y disponibilidad de PostgreSQL. `/health` devuelve `db: ok` tras consultar la base o HTTP 503 sin detalles internos si falla.
+
+## Seguridad y despliegue preparados el 29 de noviembre
+
+- Variables obligatorias validadas antes de arrancar: DATABASE_URL, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD; también se validan puerto, orígenes y saltos de proxy.
+- Login limitado a 5 peticiones por minuto/IP. El resto conserva el límite global.
+- Compresión y logs JSON con método, ruta, estado y duración; no se registran cuerpos, contraseñas ni tokens.
+- Las escrituras con Origin ajeno se rechazan; los cuerpos deben ser JSON. La API usa Bearer explícito y no autentica con cookies. Esta defensa frente a CSRF está adaptada a ese contrato; si se incorporan cookies, se debe añadir protección con token CSRF.
+- La nueva migración habilita RLS sin políticas públicas en seis tablas y _prisma_migrations. Los roles anon/authenticated no deben acceder directamente. El propietario y los roles BYPASSRLS pueden eludir RLS: la conexión privada de NestJS conserva el acceso y sus guards aplican permisos. No es aislamiento por usuario en PostgreSQL. Validar también los privilegios de la cuenta de conexión en Supabase.
+- Los índices cubren relaciones y filtros de producto, tipo, usuario y mantenimiento. Todavía no se han medido mejoras de rendimiento.
+
+### Supabase y Render, paso a paso
+
+1. Crear un proyecto en Supabase y guardar la contraseña de la base fuera del repositorio.
+2. En Connect, obtener una conexión PostgreSQL compatible con el entorno de Render. Para IPv4 usar el pooler de sesión; no confundirlo con el pooler transaccional. Configurar DATABASE_URL y DIRECT_URL con conexiones aptas para Prisma y migraciones. Codificar caracteres especiales de la contraseña en la URL.
+3. Subir los cambios revisados y completar el PR hacia main. No existe despliegue mientras Render no esté conectado.
+4. En Render, crear un Blueprint desde el repositorio de la API. Revisar render.yaml, el plan y los recursos antes de confirmar. Alternativamente crear Web Service de Node desde main.
+5. Configurar en el panel DATABASE_URL, DIRECT_URL, ADMIN_EMAIL, ADMIN_PASSWORD y CORS_ORIGINS. JWT_SECRET puede generarse desde el Blueprint. TRUST_PROXY_HOPS=1 supone un proxy confiable; verificar la topología antes de cambiarlo.
+6. Build: npm ci --include=dev && npm run db:generate && npm run build && npm run db:migrate. Start: npm run start:prod. Health: /health. Node se especifica en .node-version.
+7. Al terminar, comprobar /health (db: ok), /docs, login con ambos roles y una operación de inventario. Registrar la URL real aquí; todavía no existe una URL confirmada.
+8. Compilar Flutter con --dart-define=API_URL=https://URL-REAL. Configurar el origen web exacto en CORS_ORIGINS si se usa Flutter web.
+9. Verificar que un merge posterior dispare el despliegue automático y guardar la evidencia. El Blueprint está preparado para checksPass, pero no está aplicado todavía.
+
+La colección inicial de Bruno está en bruno/. Las variables de acceso son locales y no se incluyen en Git.
+
+### Comprobaciones todavía pendientes
+
+No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.

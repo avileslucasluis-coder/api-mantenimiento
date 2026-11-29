@@ -1,0 +1,15 @@
+meta {
+  name: movimientos
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/movimientos?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

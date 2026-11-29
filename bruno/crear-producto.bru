@@ -1,0 +1,24 @@
+meta {
+  name: crear-producto
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/productos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "codigo": "{{codigo}}",
+  "nombre": "Repuesto",
+  "categoriaId": "{{categoriaId}}",
+  "precio": 10
+}
+}

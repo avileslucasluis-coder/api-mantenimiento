@@ -1,0 +1,15 @@
+meta {
+  name: productos
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/productos?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

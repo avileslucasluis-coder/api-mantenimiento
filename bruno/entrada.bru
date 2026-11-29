@@ -1,0 +1,23 @@
+meta {
+  name: entrada
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/movimientos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "productoId": "{{productoId}}",
+  "tipo": "ENTRADA",
+  "cantidad": 5
+}
+}
