@@ -31,3 +31,5 @@ When a task depends on how the app behaves in production - an error users hit, a
 
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+
+- Antes de cada commit, preguntar al usuario qué cuenta de GitHub e identidad de autor desea usar y esperar su respuesta. Configurar la identidad solo en este repositorio y verificar la cuenta de autenticación antes de subir cambios; no asumir que cambiar la cuenta de GitHub cambia el autor de Git.
