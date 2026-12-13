@@ -1,0 +1,21 @@
+meta {
+  name: eliminar-equipo
+  type: http
+  seq: 17
+}
+
+delete {
+  url: {{baseUrl}}/equipos/{{equipoId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+script:pre-request {
+  if (bru.getEnvVar('permitirBorrado') !== 'SI' || bru.getEnvVar('baseUrl') !== 'http://localhost:3000') {
+    throw new Error('Borrado desactivado. Revisa el entorno local de pruebas.');
+  }
+}

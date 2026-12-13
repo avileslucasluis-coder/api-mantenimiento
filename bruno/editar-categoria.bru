@@ -1,0 +1,21 @@
+meta {
+  name: editar-categoria
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/categorias/{{categoriaId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "descripcion": "Descripción actualizada"
+}
+}

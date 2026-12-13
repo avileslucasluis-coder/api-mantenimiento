@@ -1,0 +1,15 @@
+meta {
+  name: obtener-categoria
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/categorias/{{categoriaId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

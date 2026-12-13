@@ -1,0 +1,21 @@
+meta {
+  name: editar-equipo
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{baseUrl}}/equipos/{{equipoId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "descripcion": "Descripción actualizada"
+}
+}
