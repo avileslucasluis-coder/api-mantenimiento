@@ -103,3 +103,15 @@ La colección inicial de Bruno está en bruno/. Las variables de acceso son loca
 ### Comprobaciones todavía pendientes
 
 No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
+
+### Seguridad de las pruebas de integración
+
+La suite `npm run test:integration` crea registros. Ejecútala únicamente con una
+API local conectada a PostgreSQL local y una base cuyo nombre termine en `_test`.
+Además debes establecer `TEST_ALLOW_WRITES=1`. La suite rechaza destinos remotos
+antes de enviar solicitudes. No admite redirecciones ni parámetros en la URL de PostgreSQL. Usa una base desechable; comprueba que la API arrancó
+con esa misma configuración. No utilices túneles a producción.
+
+`node --test test/integration-target.test.mjs` comprueba esta protección sin
+servidor, conexiones de base de datos ni credenciales reales. CI usa su servicio
+PostgreSQL aislado y declara expresamente la autorización de escritura.

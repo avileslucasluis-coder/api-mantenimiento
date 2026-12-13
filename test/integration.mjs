@@ -1,13 +1,14 @@
+import { integrationTarget } from './integration-target.mjs';
 import 'dotenv/config';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
-const base = process.env.TEST_API_URL || 'http://localhost:3000';
+const base = integrationTarget(process.env);
 const suffix = randomUUID().slice(0, 8);
 let admin, bodeguero, categoria, producto, equipo, orden;
 async function call(method, path, body, token, status = 200) {
-  const response = await fetch(`${base}/${path}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const response = await fetch(`${base}/${path}`, { redirect: 'error', method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
   const json = await response.json();
   assert.equal(response.status, status, JSON.stringify(json));
   return json;
@@ -46,7 +47,7 @@ await test('salida excesiva no altera stock ni historial', async () => {
   assert.equal((await call('GET', `movimientos?productoId=${producto.id}`, null, admin)).meta.total, 2);
 });
 await test('concurrencia no permite stock negativo', async () => {
-  const results = await Promise.all([1, 2].map(() => fetch(`${base}/movimientos`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bodeguero}` }, body: JSON.stringify({ productoId: producto.id, tipo: 'SALIDA', cantidad: 5 }) })));
+  const results = await Promise.all([1, 2].map(() => fetch(`${base}/movimientos`, { redirect: 'error', method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${bodeguero}` }, body: JSON.stringify({ productoId: producto.id, tipo: 'SALIDA', cantidad: 5 }) })));
   assert.deepEqual(results.map(r => r.status).sort((a, b) => a - b), [201, 409]);
   assert.equal((await call('GET', `productos/${producto.id}`, null, admin)).stock, 2);
 });

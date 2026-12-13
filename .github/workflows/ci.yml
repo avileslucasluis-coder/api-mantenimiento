@@ -22,6 +22,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://test:test@localhost:5432/gestion_test
       PORT: 3000
+      TEST_ALLOW_WRITES: '1'
       ADMIN_EMAIL: ci@example.com
     steps:
       - uses: actions/checkout@v6
@@ -39,6 +40,7 @@ jobs:
       - run: npm run build
       - run: npm run lint
       - run: npm test
+      - run: node --test test/integration-target.test.mjs
       - run: npm run test:e2e
       - name: Integración con PostgreSQL
         run: |
