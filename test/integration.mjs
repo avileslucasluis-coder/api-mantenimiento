@@ -1,9 +1,10 @@
+import { integrationTarget } from './integration-target.mjs';
 import 'dotenv/config';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
-const base = process.env.TEST_API_URL || 'http://localhost:3000';
+const base = integrationTarget(process.env);
 const suffix = randomUUID().slice(0, 8);
 let admin, bodeguero, categoria, producto, equipo, orden;
 async function call(method, path, body, token, status = 200) {
