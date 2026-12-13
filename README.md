@@ -31,6 +31,8 @@ Recomendado: Node 24.15 o superior. Prisma CLI y cliente usan la versión establ
 
 Envía `Authorization: Bearer <token>`. Las listas aceptan page y limit (máximo 100) y devuelven `{data, meta: {total, page, limit, totalPages}}`. Productos admite search y categoriaId; equipos search; órdenes search, equipoId, estado y tipo; movimientos search (motivo), productoId, mantenimientoId y tipo.
 
+Los listados admiten páginas de 1 a 1 000 000 y hasta 100 registros por página. El identificador desempata los nombres repetidos para mantener el orden al paginar.
+
 ## Flujo de uso
 
 Crea categoría, producto y equipo como ADMIN. Registra una ENTRADA para dar stock al producto. Abre un mantenimiento para el equipo. Registra una SALIDA con productoId, cantidad y mantenimientoId. El stock y el movimiento se guardan en una transacción serializable. Cierra la orden al finalizar.
@@ -103,5 +105,3 @@ La colección inicial de Bruno está en bruno/. Las variables de acceso son loca
 ### Comprobaciones todavía pendientes
 
 No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
-
-Los listados admiten páginas de 1 a 1 000 000 y hasta 100 registros por página. El identificador desempata los nombres repetidos para mantener el orden al paginar.
