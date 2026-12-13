@@ -12,6 +12,18 @@ API NestJS con Prisma y PostgreSQL. Gestiona categorías, productos, equipos, ó
 
 Recomendado: Node 24.15 o superior. Prisma CLI y cliente usan la versión estable 7.10.1. El .env de este equipo ya contiene credenciales locales generadas; no lo publiques ni lo sobrescribas.
 
+### Dependencias de herramientas y seguridad
+
+Para ejecutar todas las herramientas de desarrollo, utiliza Node 24.15 o superior
+(dentro de la serie 24) y npm 11.6.11 o superior. Algunas herramientas de generación
+advierten incompatibilidad con versiones anteriores aunque las pruebas puedan pasar.
+
+Las resoluciones `overrides` fijan revisiones corregidas de Effect, Undici,
+Inquirer, tmp y minimatch mientras sus dependencias superiores mantienen versiones
+vulnerables. Revisa estas excepciones al actualizar Prisma y Nest CLI.
+Comprueba el árbol instalado con `npm audit`; un resultado sin alertas conocidas
+no sustituye las pruebas de autorización ni una revisión de seguridad del código.
+
 ## Endpoints
 
 | Ruta | Operaciones |
