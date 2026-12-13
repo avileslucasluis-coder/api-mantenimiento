@@ -114,7 +114,18 @@ El comando `npm run test:e2e` compila y arranca un proceso de API en un puerto l
 
 La colección inicial de Bruno está en bruno/. Las variables de acceso son locales y no se incluyen en Git.
 
-### Comprobaciones todavía pendientes
+### Verificación del 13 de diciembre de 2026
+
+En una copia local con los PR #3 a #7 aplicados juntos se generó el cliente Prisma,
+se compiló Nest y pasó el análisis estático. Pasaron 41 pruebas de Vitest y nueve
+pruebas de selección del destino de integración. npm audit informó cero alertas
+con ese conjunto de dependencias. El resultado depende del lockfile del PR #5.
+
+La verificación combinada no ejecutó migraciones ni escribió en producción.
+La integración con PostgreSQL se ejecuta por separado en GitHub Actions por rama.
+Las solicitudes de Bruno requieren una comprobación manual en un entorno desechable.
+
+### Pendientes registrados el 29 de noviembre
 
 No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
 
