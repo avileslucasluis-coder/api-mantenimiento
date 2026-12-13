@@ -1,0 +1,15 @@
+meta {
+  name: obtener-equipo
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{baseUrl}}/equipos/{{equipoId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

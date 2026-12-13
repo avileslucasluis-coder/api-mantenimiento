@@ -1,0 +1,23 @@
+meta {
+  name: crear-equipo
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/equipos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+{
+  "nombre": "Equipo de prueba",
+  "codigo": "{{equipoCodigo}}",
+  "ubicacion": "Taller"
+}
+}

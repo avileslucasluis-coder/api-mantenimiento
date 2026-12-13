@@ -1,0 +1,15 @@
+meta {
+  name: listar-equipo
+  type: http
+  seq: 13
+}
+
+get {
+  url: {{baseUrl}}/equipos?page=1&limit=10
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
