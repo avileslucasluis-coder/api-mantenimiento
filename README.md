@@ -103,3 +103,15 @@ La colección inicial de Bruno está en bruno/. Las variables de acceso son loca
 ### Comprobaciones todavía pendientes
 
 No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
+
+### Dependencias de herramientas y seguridad
+
+Para ejecutar todas las herramientas de desarrollo, utiliza Node 24.15 o superior
+(dentro de la serie 24) y npm 11.6.11 o superior. Algunas herramientas de generación
+advierten incompatibilidad con versiones anteriores aunque las pruebas puedan pasar.
+
+Las resoluciones `overrides` fijan revisiones corregidas de Effect, Undici,
+Inquirer, tmp y minimatch mientras sus dependencias superiores mantienen versiones
+vulnerables. Revisa estas excepciones al actualizar Prisma y Nest CLI.
+Comprueba el árbol instalado con `npm audit`; un resultado sin alertas conocidas
+no sustituye las pruebas de autorización ni una revisión de seguridad del código.
