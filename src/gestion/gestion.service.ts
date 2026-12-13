@@ -15,7 +15,7 @@ export class GestionService {
   async categorias(q: ListaQuery) {
     const where = { nombre: { contains: q.search ?? '', mode: 'insensitive' as const } };
     const [data, total] = await this.db.$transaction([
-      this.db.categoria.findMany({ where, ...pagination(q), orderBy: { nombre: 'asc' }, include: { _count: { select: { productos: true } } } }), this.db.categoria.count({ where }),
+      this.db.categoria.findMany({ where, ...pagination(q), orderBy: [{ nombre: 'asc' }, { id: 'asc' }], include: { _count: { select: { productos: true } } } }), this.db.categoria.count({ where }),
     ]);
     return page(data, total, q);
   }
@@ -26,7 +26,7 @@ export class GestionService {
   async productos(q: ListaQuery) {
     const where: Prisma.ProductoWhereInput = { categoriaId: q.categoriaId, OR: [{ nombre: { contains: q.search ?? '', mode: 'insensitive' } }, { codigo: { contains: q.search ?? '', mode: 'insensitive' } }] };
     const [data, total] = await this.db.$transaction([
-      this.db.producto.findMany({ where, ...pagination(q), orderBy: { nombre: 'asc' }, include: productoInclude }), this.db.producto.count({ where }),
+      this.db.producto.findMany({ where, ...pagination(q), orderBy: [{ nombre: 'asc' }, { id: 'asc' }], include: productoInclude }), this.db.producto.count({ where }),
     ]);
     return page(data, total, q);
   }
@@ -42,7 +42,7 @@ export class GestionService {
   }
   async equipos(q: ListaQuery) {
     const where = { OR: [{ nombre: { contains: q.search ?? '', mode: 'insensitive' as const } }, { codigo: { contains: q.search ?? '', mode: 'insensitive' as const } }] };
-    const [data, total] = await this.db.$transaction([this.db.equipo.findMany({ where, ...pagination(q), orderBy: { nombre: 'asc' }, include: equipoInclude }), this.db.equipo.count({ where })]);
+    const [data, total] = await this.db.$transaction([this.db.equipo.findMany({ where, ...pagination(q), orderBy: [{ nombre: 'asc' }, { id: 'asc' }], include: equipoInclude }), this.db.equipo.count({ where })]);
     return page(data, total, q);
   }
   equipo(id: string) { return this.db.equipo.findUniqueOrThrow({ where: { id }, include: equipoInclude }); }

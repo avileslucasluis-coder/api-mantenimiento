@@ -103,3 +103,5 @@ La colección inicial de Bruno está en bruno/. Las variables de acceso son loca
 ### Comprobaciones todavía pendientes
 
 No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
+
+Los listados admiten páginas de 1 a 1 000 000 y hasta 100 registros por página. El identificador desempata los nombres repetidos para mantener el orden al paginar.
