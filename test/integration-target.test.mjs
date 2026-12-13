@@ -13,6 +13,7 @@ for (const [name, change] of Object.entries({
   'nombre engañoso': { TEST_API_URL: 'http://localhost.example.com' },
   'base remota': { DATABASE_URL: 'postgresql://test:test@db.example.com/gestion_test' },
   'base habitual': { DATABASE_URL: 'postgresql://test:test@localhost/gestion' },
+  'parámetros de conexión no permitidos': { DATABASE_URL: 'postgresql://localhost/gestion_test?host=example.org' },
   'sin base': { DATABASE_URL: undefined },
   'ruta adicional': { TEST_API_URL: 'http://localhost:3000/proxy' },
   'credenciales en URL': { TEST_API_URL: 'http://user:pass@localhost:3000' },
