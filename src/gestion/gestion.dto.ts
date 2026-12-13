@@ -34,7 +34,7 @@ export class MovimientoDto {
   @IsOptional() @IsUUID() mantenimientoId?: string;
 }
 export class ListaQuery {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page = 1;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(1000000) page = 1;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;
   @IsOptional() @IsString() @Length(0, 100) search?: string;
   @IsOptional() @IsUUID() categoriaId?: string;
