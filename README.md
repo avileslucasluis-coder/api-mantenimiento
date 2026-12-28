@@ -114,26 +114,31 @@ El comando `npm run test:e2e` compila y arranca un proceso de API en un puerto l
 4. En Render, crear un Blueprint desde el repositorio de la API. Revisar render.yaml, el plan y los recursos antes de confirmar. Alternativamente crear Web Service de Node desde main.
 5. Configurar en el panel DATABASE_URL, DIRECT_URL, ADMIN_EMAIL, ADMIN_PASSWORD y CORS_ORIGINS. JWT_SECRET puede generarse desde el Blueprint. TRUST_PROXY_HOPS=1 supone un proxy confiable; verificar la topología antes de cambiarlo.
 6. Build: npm ci --include=dev && npm run db:generate && npm run build && npm run db:migrate. Start: npm run start:prod. Health: /health. Node se especifica en .node-version.
-7. Al terminar, comprobar /health (db: ok), /docs, login con ambos roles y una operación de inventario. Registrar la URL real aquí; todavía no existe una URL confirmada.
-8. Compilar Flutter con --dart-define=API_URL=https://URL-REAL. Configurar el origen web exacto en CORS_ORIGINS si se usa Flutter web.
+7. Al terminar, comprobar /health (db: ok), /docs, login con ambos roles y una operación de inventario. La aplicación utiliza [esta API](https://api-mantenimiento-p7k1.onrender.com), con [salud](https://api-mantenimiento-p7k1.onrender.com/health) y [Swagger](https://api-mantenimiento-p7k1.onrender.com/docs).
+8. Compilar Flutter con --dart-define=API_URL=https://api-mantenimiento-p7k1.onrender.com. Configurar el origen web exacto en CORS_ORIGINS si se usa Flutter web.
 9. Verificar que un merge posterior dispare el despliegue automático y guardar la evidencia. El Blueprint está preparado para checksPass, pero no está aplicado todavía.
 
 La colección inicial de Bruno está en bruno/. Las variables de acceso son locales y no se incluyen en Git.
 
-### Verificación del 13 de diciembre de 2026
+### Evidencia de pruebas locales
 
-En una copia local con los PR #3 a #7 aplicados juntos se generó el cliente Prisma,
-se compiló Nest y pasó el análisis estático. Pasaron 41 pruebas de Vitest y nueve
-pruebas de selección del destino de integración. npm audit informó cero alertas
-con ese conjunto de dependencias. El resultado depende del lockfile del PR #5.
+PostgreSQL 17 en localhost con una base aislada terminada en `_test`. Las tres migraciones se aplicaron desde cero. La consulta de `pg_class.relrowsecurity` confirmó RLS habilitado en las seis tablas de negocio. Esto no verifica los permisos de una instalación remota.
 
-La verificación combinada no ejecutó migraciones ni escribió en producción.
-La integración con PostgreSQL se ejecuta por separado en GitHub Actions por rama.
-Las solicitudes de Bruno requieren una comprobación manual en un entorno desechable.
+Pasaron compilación, lint, 41 pruebas unitarias, 10 e2e y 9 casos de integración. El ajuste de mysql2 transitivo de Prisma a 3.27.0 eliminó los dos avisos de npm audit en esta revisión. La aplicación usa el adaptador PostgreSQL.
 
-### Pendientes registrados el 29 de noviembre
+### Experimentos de fallos
 
-No se han realizado ni inventado los experimentos de romper código, mediciones SQL/N+1/índices ni la demostración pública. La auditoría npm del 29 de noviembre detectó avisos en dependencias transitivas de Prisma/Effect; se debe resolver y volver a comprobar antes de entregar. No ejecutar npm audit fix --force sin revisar cambios incompatibles.
+En una copia local, después de compilar, se modificó únicamente el archivo generado `dist/gestion/gestion.service.js` para cada ensayo. Se reinició el proceso local y se ejecutó `node test/integration.mjs` con datos de prueba independientes. El archivo original se restauró después de cada ejecución.
+
+| Cambio temporal | Resultado observado |
+| --- | --- |
+| Exigir stock estrictamente superior a la cantidad | 8 de 9 pasaron. Retirar las 2 unidades restantes dejó de ser posible. |
+| Sumar en lugar de restar una salida | 5 de 9 pasaron. Fallaron consumo, salida excesiva, concurrencia y agotamiento. Los casos comparten el producto, así que un saldo erróneo afecta al resto. |
+| Restaurar la comparación inclusiva y la resta | 9 de 9 pasaron. Se pudo retirar el saldo exacto y la siguiente salida fue rechazada sin otro movimiento. |
+
+### Historial de trabajo
+
+Los PR #1 a #9 incluyen gestión integrada, filtro Prisma, validaciones, aislamiento de pruebas, dependencias, Bruno, paginación, verificación y filtros de equipos. Se conservan los nombres originales. El historial no equivale por sí solo a nueve tareas numeradas. La configuración declarada para main requiere contrastarse con la rama activa antes de publicar.
 
 ### Seguridad de las pruebas de integración
 
