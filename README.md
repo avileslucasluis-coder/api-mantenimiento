@@ -2,6 +2,12 @@
 
 API NestJS con Prisma y PostgreSQL. Gestiona categorías, productos, equipos, órdenes y movimientos. La app Flutter está en `C:\app-mantenimiento`.
 
+## Equipos por categoría y estado
+
+`GET /equipos?estado=OPERATIVO&search=taller&page=1&limit=20` combina la búsqueda por nombre, código, ubicación o marca con una categoría opcional (`categoriaId` UUID). Un equipo está en `EN_MANTENIMIENTO` si tiene al menos una orden abierta. El cierre de la última orden lo devuelve a `OPERATIVO`.
+
+La migración añade marca y categoría opcionales y conserva los equipos existentes. En PATCH, omitir la categoría conserva la relación y enviar `null` la quita. Aplicar la migración antes de usar estos filtros en una instancia de prueba.
+
 ## Instalación local
 
 1. Ejecuta `npm ci`.

@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Admin } from '../auth/auth.guard.js';
 import type { AuthRequest } from '../auth/auth.guard.js';
 import { GestionService } from './gestion.service.js';
-import { CategoriaDto, CategoriaUpdateDto, EquipoDto, EquipoUpdateDto, ListaQuery, MantenimientoDto, MovimientoDto, ProductoDto, ProductoUpdateDto } from './gestion.dto.js';
+import { CategoriaDto, CategoriaUpdateDto, EquipoDto, EquipoUpdateDto, EquiposQuery, ListaQuery, MantenimientoDto, MovimientoDto, ProductoDto, ProductoUpdateDto } from './gestion.dto.js';
 
 @ApiTags('Gestión') @ApiBearerAuth() @Controller()
 export class GestionController {
@@ -18,7 +18,7 @@ export class GestionController {
   @Admin() @Post('productos') crearProducto(@Body() dto: ProductoDto) { return this.service.crearProducto(dto); }
   @Admin() @Patch('productos/:id') editarProducto(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ProductoUpdateDto) { return this.service.editarProducto(id, dto); }
   @Admin() @Delete('productos/:id') eliminarProducto(@Param('id', ParseUUIDPipe) id: string) { return this.service.eliminarProducto(id); }
-  @Get('equipos') equipos(@Query() q: ListaQuery) { return this.service.equipos(q); }
+  @Get('equipos') equipos(@Query() q: EquiposQuery) { return this.service.equipos(q); }
   @Get('equipos/:id') equipo(@Param('id', ParseUUIDPipe) id: string) { return this.service.equipo(id); }
   @Admin() @Post('equipos') crearEquipo(@Body() dto: EquipoDto) { return this.service.crearEquipo(dto); }
   @Admin() @Patch('equipos/:id') editarEquipo(@Param('id', ParseUUIDPipe) id: string, @Body() dto: EquipoUpdateDto) { return this.service.editarEquipo(id, dto); }

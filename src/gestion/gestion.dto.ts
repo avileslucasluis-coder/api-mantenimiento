@@ -17,6 +17,8 @@ export class ProductoDto extends CategoriaDto {
 }
 export class ProductoUpdateDto extends PartialType(ProductoDto) {}
 export class EquipoDto extends CategoriaDto {
+  @IsOptional() @Transform(trim) @IsString() @Length(0, 100) marca?: string | null;
+  @IsOptional() @IsUUID() categoriaId?: string | null;
   @Transform(trim) @IsString() @Length(2, 50) codigo: string;
   @Transform(trim) @IsString() @Length(2, 150) ubicacion: string;
 }
@@ -33,10 +35,19 @@ export class MovimientoDto {
   @IsOptional() @IsString() @Length(0, 1000) motivo?: string;
   @IsOptional() @IsUUID() mantenimientoId?: string;
 }
-export class ListaQuery {
+export class PaginacionQuery {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(1000000) page = 1;
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;
   @IsOptional() @IsString() @Length(0, 100) search?: string;
+}
+
+export class EquiposQuery extends PaginacionQuery {
+  @IsOptional() @IsUUID() categoriaId?: string;
+  @IsOptional() @IsEnum({ OPERATIVO: 'OPERATIVO', EN_MANTENIMIENTO: 'EN_MANTENIMIENTO' })
+  estado?: 'OPERATIVO' | 'EN_MANTENIMIENTO';
+}
+
+export class ListaQuery extends PaginacionQuery {
   @IsOptional() @IsUUID() categoriaId?: string;
   @IsOptional() @IsUUID() productoId?: string;
   @IsOptional() @IsUUID() equipoId?: string;

@@ -40,6 +40,7 @@ model Categoria {
   nombre String @unique
   descripcion String @default("")
   productos Producto[]
+  equipos Equipo[]
 }
 
 model Producto {
@@ -62,6 +63,10 @@ model Equipo {
   codigo String @unique
   nombre String
   ubicacion String
+  marca String?
+  categoriaId String?
+  categoria Categoria? @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  @@index([categoriaId])
   descripcion String @default("")
   mantenimientos Mantenimiento[]
 }

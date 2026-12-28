@@ -1,12 +1,12 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DatabaseService } from '../database/database.service.js';
-import { CategoriaDto, CategoriaUpdateDto, EquipoDto, EquipoUpdateDto, ListaQuery, MantenimientoDto, MovimientoDto, ProductoDto, ProductoUpdateDto } from './gestion.dto.js';
+import { CategoriaDto, CategoriaUpdateDto, EquipoDto, EquipoUpdateDto, EquiposQuery, ListaQuery, MantenimientoDto, MovimientoDto, ProductoDto, ProductoUpdateDto } from './gestion.dto.js';
 
-function pagination(q: ListaQuery) { return { skip: (q.page - 1) * q.limit, take: q.limit }; }
-function page<T>(data: T[], total: number, q: ListaQuery) { return { data, meta: { total, page: q.page, limit: q.limit, totalPages: Math.ceil(total / q.limit) } }; }
+function pagination(q: Pick<ListaQuery, 'page' | 'limit'>) { return { skip: (q.page - 1) * q.limit, take: q.limit }; }
+function page<T>(data: T[], total: number, q: Pick<ListaQuery, 'page' | 'limit'>) { return { data, meta: { total, page: q.page, limit: q.limit, totalPages: Math.ceil(total / q.limit) } }; }
 const productoInclude = { categoria: true } as const;
-const equipoInclude = { mantenimientos: { where: { estado: 'ABIERTO' as const }, select: { id: true } } } as const;
+const equipoInclude = { categoria: true, mantenimientos: { where: { estado: 'ABIERTO' as const }, select: { id: true } } } as const;
 const movimientoInclude = { producto: true, mantenimiento: { include: { equipo: true } }, usuario: { select: { nombre: true } } } as const;
 
 @Injectable()
@@ -40,8 +40,17 @@ export class GestionService {
       return tx.producto.delete({ where: { id } });
     }, { isolationLevel: 'Serializable' });
   }
-  async equipos(q: ListaQuery) {
-    const where = { OR: [{ nombre: { contains: q.search ?? '', mode: 'insensitive' as const } }, { codigo: { contains: q.search ?? '', mode: 'insensitive' as const } }] };
+  async equipos(q: EquiposQuery) {
+    const abierta = { estado: 'ABIERTO' } as const;
+    const where: Prisma.EquipoWhereInput = { categoriaId: q.categoriaId };
+    if (q.estado) {
+      where.mantenimientos = q.estado === 'OPERATIVO' ? { none: abierta } : { some: abierta };
+    }
+    const search = q.search?.trim();
+    if (search) {
+      const filtro = { contains: search, mode: 'insensitive' } as const;
+      where.OR = [{ nombre: filtro }, { codigo: filtro }, { marca: filtro }, { ubicacion: filtro }];
+    }
     const [data, total] = await this.db.$transaction([this.db.equipo.findMany({ where, ...pagination(q), orderBy: [{ nombre: 'asc' }, { id: 'asc' }], include: equipoInclude }), this.db.equipo.count({ where })]);
     return page(data, total, q);
   }

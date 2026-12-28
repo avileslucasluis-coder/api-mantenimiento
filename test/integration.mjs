@@ -32,9 +32,16 @@ await test('CRUD y validación de stock no editable', async () => {
   assert.equal(page.meta.total, 1);
 });
 await test('equipos y apertura de mantenimiento', async () => {
-  equipo = await call('POST', 'equipos', { nombre: 'Compresor', codigo: `EQ-${suffix}`, ubicacion: 'Taller' }, admin, 201);
+  equipo = await call('POST', 'equipos', { nombre: 'Compresor', codigo: `EQ-${suffix}`, ubicacion: 'Taller', marca: 'Aire', categoriaId: categoria.id }, admin, 201);
+  assert.equal(equipo.categoria.id, categoria.id);
+  await call('GET', 'equipos?estado=ABIERTO', null, admin, 400);
   orden = await call('POST', 'mantenimientos', { equipoId: equipo.id, tipo: 'PREVENTIVO', descripcion: 'Cambio de rodamiento' }, admin, 201);
   assert.equal((await call('GET', `equipos/${equipo.id}`, null, admin)).mantenimientos.length, 1);
+  const filtro = `equipos?categoriaId=${categoria.id}&search=aire&limit=1&estado=`;
+  const visibles = await call('GET', filtro + 'EN_MANTENIMIENTO', null, bodeguero);
+  assert.equal(visibles.meta.total, 1);
+  assert.equal(visibles.data[0].id, equipo.id);
+  assert.equal((await call('GET', filtro + 'OPERATIVO', null, admin)).meta.total, 0);
 });
 await test('entrada y consumo vinculado actualizan stock', async () => {
   await call('POST', 'movimientos', { productoId: producto.id, tipo: 'ENTRADA', cantidad: 10 }, bodeguero, 201);
@@ -56,6 +63,11 @@ await test('cierre impide nuevos consumos y libera equipo', async () => {
   await call('PATCH', `mantenimientos/${orden.id}/cerrar`, null, admin);
   await call('POST', 'movimientos', { productoId: producto.id, tipo: 'SALIDA', cantidad: 1, mantenimientoId: orden.id }, bodeguero, 409);
   assert.equal((await call('GET', `equipos/${equipo.id}`, null, admin)).mantenimientos.length, 0);
+  const filtro = `equipos?categoriaId=${categoria.id}&search=aire&limit=1&estado=`;
+  const visibles = await call('GET', filtro + 'OPERATIVO', null, bodeguero);
+  assert.equal(visibles.meta.total, 1);
+  assert.equal(visibles.data[0].id, equipo.id);
+  assert.equal((await call('GET', filtro + 'EN_MANTENIMIENTO', null, admin)).meta.total, 0);
   await call('PATCH', `movimientos/${randomUUID()}`, {}, admin, 404);
 });
 
