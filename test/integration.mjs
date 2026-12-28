@@ -70,4 +70,11 @@ await test('cierre impide nuevos consumos y libera equipo', async () => {
   assert.equal((await call('GET', filtro + 'EN_MANTENIMIENTO', null, admin)).meta.total, 0);
   await call('PATCH', `movimientos/${randomUUID()}`, {}, admin, 404);
 });
-
+await test('retirar el saldo exacto agota el producto y conserva el historial', async () => {
+  const path = `movimientos?productoId=${producto.id}`;
+  const antes = (await call('GET', path, null, admin)).meta.total;
+  await call('POST', 'movimientos', { productoId: producto.id, tipo: 'SALIDA', cantidad: 2 }, bodeguero, 201);
+  assert.equal((await call('GET', `productos/${producto.id}`, null, admin)).stock, 0);
+  await call('POST', 'movimientos', { productoId: producto.id, tipo: 'SALIDA', cantidad: 1 }, bodeguero, 409);
+  assert.equal((await call('GET', path, null, admin)).meta.total, antes + 1);
+});
